@@ -1,4 +1,4 @@
-public class ElectricVehicle : MotorVehicle
+public class ElectricVehicle : TransportMode
 {
     public double EnergyConsumptionPer100Km { get; set; }
     public double ElectricityPricePerKWh { get; set; }

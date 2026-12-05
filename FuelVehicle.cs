@@ -1,4 +1,4 @@
-public class FuelVehicle : MotorVehicle
+public class FuelVehicle : TransportMode
 {
     public double FuelConsumptionPer100Km { get; set; }
     public double FuelPricePerLiter { get; set; }

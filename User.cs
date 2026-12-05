@@ -97,7 +97,7 @@ public class User
         }
     }
 
-    private MotorVehicle SelectMotorVehicleType()
+    private TransportMode SelectMotorVehicleType()
     {
         while (true)
         {

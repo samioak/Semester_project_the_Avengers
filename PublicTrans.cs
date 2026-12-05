@@ -7,9 +7,9 @@ public class PublicTransport : TransportMode
 
     private static readonly double[] AdultSingleTicketPriceByZone =
     {
-        0, 0, 13, 18, 23, 27, 32, 37, 42, 47,
-        52, 57, 62, 67, 72, 77, 82, 87, 92, 97,
-        102, 107, 112, 117, 122, 127, 132
+        0, 26, 26, 36, 46, 56, 66, 76, 86, 96,
+        106, 116, 126, 136, 146, 156, 166, 176, 186, 196,
+        206, 216, 226, 236, 246, 256, 266
     };
 
     public PublicTransport() : base("Public Transport", 40.0)
