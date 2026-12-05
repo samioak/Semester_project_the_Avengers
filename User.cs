@@ -1,3 +1,4 @@
+
 public class User
 {
     private readonly List<string> availableTransportModes;
@@ -15,7 +16,9 @@ public class User
         };
         engine = new ComparisonEngine();
     }
-    public void Start()
+   public void Start()
+{
+    try
     {
         List<TransportMode> selected = SelectTransports();
         double distance = Get_Valid_Distance();
@@ -25,16 +28,31 @@ public class User
         string criteria = GetCriteria();
         ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
         Console.WriteLine($"Recommended Transport Mode based on {criteria}: {recommendation.TransportName}");
+        Console.WriteLine("(If two modes tie, the one you selected first is recommended.)");
         DisplayAssumpitions(selected);
-    }  
-    
+    }
+    catch (EndOfStreamException)
+    {
+        Console.WriteLine("Input was closed. Exiting the program.");
+    }
+}
+
+private static string ReadLineOrThrow()
+{
+    string? line = Console.ReadLine();
+    if (line is null)
+    {
+        throw new EndOfStreamException("Input was closed.");
+    }
+    return line;
+}
     private double Get_Valid_Distance()
     {
         while (true)
         {
             Console.WriteLine("Enter the distance in kilometers:");
-            string? input = Console.ReadLine();
-    
+            string input = ReadLineOrThrow();
+
             bool isNumber = double.TryParse(input, out double distance);
             if (!isNumber || !double.IsFinite(distance))
             {
@@ -62,7 +80,7 @@ public class User
                 Console.WriteLine($"{i + 1}. {availableTransportModes[i]}");
             }
 
-            string[] choices = (Console.ReadLine() ?? string.Empty).Split(',');
+            string[] choices = ReadLineOrThrow().Split(',');
             var selectedTransports = new List<TransportMode>();
             var selectedIndices = new HashSet<int>();
             bool isValid = choices.Length >= 2;
@@ -106,9 +124,9 @@ public class User
         foreach (var result in results)
         {
             Console.WriteLine($"Transport Mode: {result.TransportName}");
-            Console.WriteLine($"Time: {result.TimeInMinutes} minutes");
-            Console.WriteLine($"Cost: {result.Cost} dkk");
-            Console.WriteLine($"Emissions: {result.Emissions} g CO2");
+            Console.WriteLine($"Time: {result.TimeInMinutes:F2} minutes");
+            Console.WriteLine($"Cost: {result.Cost:F2} dkk");
+            Console.WriteLine($"Emissions: {result.Emissions:F2} g CO2");
             Console.WriteLine("---------------------------");
         }
     }
@@ -118,7 +136,7 @@ public class User
         while (true)
         {
             Console.WriteLine("Select criteria for recommendation (Cost, Emissions, Time):");
-            string? criteria = Console.ReadLine()?.Trim();
+            string? criteria = ReadLineOrThrow().Trim();
             if (criteria == "Cost" || criteria == "Emissions" || criteria == "Time")
             {
                 return criteria;
