@@ -7,7 +7,8 @@ public class User
     {
         availableTransportModes = new List<string>
         {
-            "Motor Vehicle",
+            "Electric Vehicle",
+            "Fuel Vehicle",
             "Public Transport",
             "Cycling",
             "Walking"
@@ -79,10 +80,11 @@ public class User
 
                 TransportMode chosenMode = selectedIndex switch
                 {
-                    1 => SelectMotorVehicleType(),
-                    2 => new PublicTransport(),
-                    3 => new Cycling(),
-                    4 => new Walking(),
+                    1 => new ElectricVehicle(),
+                    2 => new FuelVehicle(),
+                    3 => new PublicTransport(),
+                    4 => new Cycling(),
+                    5 => new Walking(),
                     _ => throw new InvalidOperationException("Unknown transport mode.")
                 };
                 selectedTransports.Add(chosenMode);
@@ -97,26 +99,6 @@ public class User
         }
     }
 
-    private TransportMode SelectMotorVehicleType()
-    {
-        while (true)
-        {
-            Console.WriteLine("Select motor vehicle power type:");
-            Console.WriteLine("1. Electric");
-            Console.WriteLine("2. Fuel-powered");
-
-            switch (Console.ReadLine()?.Trim())
-            {
-                case "1":
-                    return new ElectricVehicle();
-                case "2":
-                    return new FuelVehicle();
-                default:
-                    Console.WriteLine("Invalid selection. Please enter 1 or 2.");
-                    break;
-            }
-        }
-    }
 
     private void Displayresults(List<ComparisonResult> results) 
     {
