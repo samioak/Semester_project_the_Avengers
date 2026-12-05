@@ -10,7 +10,6 @@ public class ComparisonEngine
             Results = results
         };
         var options = new JsonSerializerOptions { WriteIndented = true };
-        const string FileName = "Data.json";
         foreach (var mode in transportModes)
         {
             var result = new ComparisonResult
@@ -25,13 +24,20 @@ public class ComparisonEngine
         }
         try
         {
+            string path = Path.GetFullPath("Data.json");
             string jsonString = JsonSerializer.Serialize(DataToSave, options);
-            File.WriteAllText(FileName, jsonString);
+            File.WriteAllText(path, jsonString);
+            Console.WriteLine($"Saved data to: {path}");
         }
         catch (IOException ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Could not save data: {ex.Message}");
         }
+        catch (UnauthorizedAccessException ex)
+        {
+        Console.WriteLine($"Could not save data: {ex.Message}");
+        }
+        
         return results;
     }
 

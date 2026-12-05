@@ -25,29 +25,29 @@ public class User
         ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
         Console.WriteLine($"Recommended Transport Mode based on {criteria}: {recommendation.TransportName}");
         DisplayAssumpitions(selected);
-    }
+    }  
+    
     private double Get_Valid_Distance()
     {
-       try
+        while (true)
         {
-            Console.WriteLine("Enter the distance in kilometers: ");
-            double distance = Convert.ToDouble(Console.ReadLine());
-            if (distance < 0)
+            Console.WriteLine("Enter the distance in kilometers:");
+            string? input = Console.ReadLine();
+    
+            bool isNumber = double.TryParse(input, out double distance);
+            if (!isNumber || !double.IsFinite(distance))
             {
-                Console.WriteLine("Distance cannot be negative. Please enter a valid distance.");
-                return Get_Valid_Distance();
+                Console.WriteLine("Invalid input. Enter a normal number.");
+                continue;
             }
+    
+            if (distance <= 0)
+            {
+                Console.WriteLine("Distance must be greater than 0.");
+                continue;
+            }
+    
             return distance;
-        }
-        catch(FormatException)
-        {
-            Console.WriteLine("Invalid input. Please enter a valid number.");
-            return Get_Valid_Distance();
-        }
-        catch(Exception ex)
-        {
-            Console.WriteLine($"An unexpected error occurred: {ex.Message}");
-            return Get_Valid_Distance();
         }
     }
 

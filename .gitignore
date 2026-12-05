@@ -22,3 +22,5 @@ coverage/
 # Files created by macOS or Windows
 .DS_Store
 Thumbs.db
+
+Data.json
