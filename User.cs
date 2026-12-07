@@ -48,25 +48,27 @@ private static string ReadLineOrThrow()
 }
     private double Get_Valid_Distance()
     {
-        while (true)
+        try
         {
-            Console.WriteLine("Enter the distance in kilometers:");
-            string input = ReadLineOrThrow();
-
-            bool isNumber = double.TryParse(input, out double distance);
-            if (!isNumber || !double.IsFinite(distance))
-            {
-                Console.WriteLine("Invalid input. Enter a normal number.");
-                continue;
-            }
-    
-            if (distance <= 0)
-            {
-                Console.WriteLine("Distance must be greater than 0.");
-                continue;
-            }
-    
+            Console.WriteLine("Enter the distance in kilometers: ");
+            double distance = Convert.ToDouble(Console.ReadLine());
+            if (distance < 0)
+              {
+                Console.WriteLine("Distance cannot be negative. Please enter a valid distance.");
+                return Get_Valid_Distance();
+              } 
             return distance;
+            
+        }
+        catch (FormatException)
+        {
+            Console.WriteLine("Invalid input. Please enter a numeric value for distance.");
+            return Get_Valid_Distance();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred: {ex.Message}");
+            return Get_Valid_Distance();
         }
     }
 
