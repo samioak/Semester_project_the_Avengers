@@ -1,6 +1,7 @@
-
 public class User
 {
+    private static readonly object ConsoleLock = new();
+
     private readonly List<string> availableTransportModes;
     private ComparisonEngine engine;
 
@@ -16,58 +17,62 @@ public class User
         };
         engine = new ComparisonEngine();
     }
-   public void Start()
-{
-    try
-    {
-        List<TransportMode> selected = SelectTransports();
-        double distance = Get_Valid_Distance();
-        List<ComparisonResult> results = engine.Compare(selected, distance);
-        Displayresults(results);
 
-        string criteria = GetCriteria();
-        ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
-        Console.WriteLine($"Recommended Transport Mode based on {criteria}: {recommendation.TransportName}");
-        Console.WriteLine("(If two modes tie, the one you selected first is recommended.)");
-        DisplayAssumpitions(selected);
-    }
-    catch (EndOfStreamException)
+    public void Start()
     {
-        Console.WriteLine("Input was closed. Exiting the program.");
-    }
-}
+        try
+        {
+            List<TransportMode> selected = SelectTransports();
+            double distance = Get_Valid_Distance();
+            List<ComparisonResult> results = engine.Compare(selected, distance);
+            Displayresults(results);
 
-private static string ReadLineOrThrow()
-{
-    string? line = Console.ReadLine();
-    if (line is null)
-    {
-        throw new EndOfStreamException("Input was closed.");
+            string criteria = GetCriteria();
+            ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
+            WriteLineSmart("---------------------------");
+            WriteSmart($"Recommended Transport Mode based on {criteria}: ");
+            WriteLineSmart(recommendation.TransportName);
+            WriteLineSmart("(If two modes tie, the one you selected first is recommended.)");
+            WriteLineSmart("---------------------------");
+            DisplayAssumpitions(selected);
+        }
+        catch (EndOfStreamException)
+        {
+            WriteLineSmart("Input was closed. Exiting the program.");
+        }
     }
-    return line;
-}
+
+    private static string ReadLineOrThrow()
+    {
+        string? line = Console.ReadLine();
+        if (line is null)
+        {
+            throw new EndOfStreamException("Input was closed.");
+        }
+        return line;
+    }
+
     private double Get_Valid_Distance()
     {
         try
         {
-            Console.WriteLine("Enter the distance in kilometers: ");
+            WriteSmart("Enter the distance in kilometers: ");
             double distance = Convert.ToDouble(Console.ReadLine());
             if (distance < 0)
-              {
-                Console.WriteLine("Distance cannot be negative. Please enter a valid distance.");
+            {
+                WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
                 return Get_Valid_Distance();
-              } 
+            }
             return distance;
-            
         }
         catch (FormatException)
         {
-            Console.WriteLine("Invalid input. Please enter a numeric value for distance.");
+            WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
             return Get_Valid_Distance();
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"An error occurred: {ex.Message}");
+            WriteLineSmart($"An error occurred: {ex.Message}");
             return Get_Valid_Distance();
         }
     }
@@ -76,11 +81,12 @@ private static string ReadLineOrThrow()
     {
         while (true)
         {
-            Console.WriteLine("Select at least 2 transport modes to compare (comma-separated):");
+            WriteLineSmart("Available transport modes:");
             for (int i = 0; i < availableTransportModes.Count; i++)
             {
-                Console.WriteLine($"{i + 1}. {availableTransportModes[i]}");
+                WriteLineSmart($"{i + 1}. {availableTransportModes[i]}");
             }
+            WriteSmart("Select at least 2 transport modes to compare (comma-separated): ");
 
             string[] choices = ReadLineOrThrow().Split(',');
             var selectedTransports = new List<TransportMode>();
@@ -115,21 +121,20 @@ private static string ReadLineOrThrow()
                 return selectedTransports;
             }
 
-            Console.WriteLine("Invalid selection. Enter at least 2 different valid numbers separated by commas.");
+            WriteLineSmart("Invalid selection. Enter at least 2 different valid numbers separated by commas.");
         }
     }
 
-
-    private void Displayresults(List<ComparisonResult> results) 
+    private void Displayresults(List<ComparisonResult> results)
     {
-        Console.WriteLine("Comparison Results:");
+        WriteLineSmart("Comparison Results:");
         foreach (var result in results)
         {
-            Console.WriteLine($"Transport Mode: {result.TransportName}");
-            Console.WriteLine($"Time: {result.TimeInMinutes:F2} minutes");
-            Console.WriteLine($"Cost: {result.Cost:F2} dkk");
-            Console.WriteLine($"Emissions: {result.Emissions:F2} g CO2");
-            Console.WriteLine("---------------------------");
+            WriteLineSmart($"Transport Mode: {result.TransportName}");
+            WriteLineSmart($"Time: {result.TimeInMinutes:F2} minutes");
+            WriteLineSmart($"Cost: {result.Cost:F2} dkk");
+            WriteLineSmart($"Emissions: {result.Emissions:F2} g CO2");
+            WriteLineSmart("---------------------------");
         }
     }
 
@@ -137,27 +142,66 @@ private static string ReadLineOrThrow()
     {
         while (true)
         {
-            Console.WriteLine("Select criteria for recommendation (Cost, Emissions, Time):");
+            WriteSmart("Select criteria for recommendation (Cost, Emissions, Time): ");
             string? criteria = ReadLineOrThrow().Trim();
             if (criteria == "Cost" || criteria == "Emissions" || criteria == "Time")
             {
                 return criteria;
             }
 
-            Console.WriteLine("Invalid criteria. Please select either 'Cost', 'Emissions', or 'Time'.");
+            WriteLineSmart("Invalid criteria. Please select either 'Cost', 'Emissions', or 'Time'.");
         }
     }
-
 
     private void DisplayAssumpitions(List<TransportMode> selectedTransports)
     {
-      
         foreach (var transport in selectedTransports)
         {
-            Console.WriteLine($"Assumptions for {transport.Name}:");
-            Console.WriteLine(transport.GetAssumptions());
-            Console.WriteLine("---------------------------");
+            WriteLineSmart($"Assumptions for {transport.Name}:");
+            WriteLineSmart(transport.GetAssumptions());
+            WriteLineSmart("---------------------------");
         }
     }
 
+    private static void WriteSmart(string? message)
+    {
+        WriteInternal(message, newLine: false);
+    }
+
+    private static void WriteLineSmart(string? message)
+    {
+        WriteInternal(message, newLine: true);
+    }
+
+    private static void WriteInternal(string? message, bool newLine)
+    {
+        ConsoleColor color = GetColorForMessage(message);
+
+        lock (ConsoleLock)
+        {
+            ConsoleColor prevFg = Console.ForegroundColor;
+            Console.ForegroundColor = color;
+            if (newLine)
+                Console.WriteLine(message);
+            else
+                Console.Write(message);
+            Console.ForegroundColor = prevFg;
+        }
+    }
+
+    private static ConsoleColor GetColorForMessage(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return ConsoleColor.White;
+
+        if (message.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("invalid", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("cannot be negative", StringComparison.OrdinalIgnoreCase))
+            return ConsoleColor.DarkRed;
+
+        if (message.TrimEnd().EndsWith(':'))
+            return ConsoleColor.Green;
+
+        return ConsoleColor.White;
+    }
 }
