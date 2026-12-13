@@ -61,19 +61,19 @@ public class User
             if (distance < 0)
             {
                 WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
-                return Get_Valid_Distance();
+                return ContinueOrExit(Get_Valid_Distance);
             }
             return distance;
         }
         catch (FormatException)
         {
             WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
-            return Get_Valid_Distance();
+            return ContinueOrExit(Get_Valid_Distance);
         }
         catch (Exception ex)
         {
             WriteLineSmart($"An error occurred: {ex.Message}");
-            return Get_Valid_Distance();
+            return ContinueOrExit(Get_Valid_Distance);
         }
     }
 
@@ -122,6 +122,7 @@ public class User
             }
 
             WriteLineSmart("Invalid selection. Enter at least 2 different valid numbers separated by commas.");
+            return ContinueOrExit(SelectTransports);
         }
     }
 
@@ -140,17 +141,17 @@ public class User
 
     public string GetCriteria()
     {
-        while (true)
+        WriteSmart("Select criteria for recommendation (Cost, Emissions, Time): ");
+        string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
+        switch (criteria)
         {
-            WriteSmart("Select criteria for recommendation (Cost, Emissions, Time): ");
-            string? criteria = ReadLineOrThrow().Trim();
-            if (criteria == "Cost" || criteria == "Emissions" || criteria == "Time")
-            {
-                return criteria;
-            }
-
-            WriteLineSmart("Invalid criteria. Please select either 'Cost', 'Emissions', or 'Time'.");
+            case "cost": return "Cost";
+            case "emissions": return "Emissions";
+            case "time": return "Time";
         }
+
+        WriteLineSmart("Invalid criteria. Please select either 'Cost', 'Emissions', or 'Time'.");
+        return ContinueOrExit(GetCriteria);
     }
 
     private void DisplayAssumpitions(List<TransportMode> selectedTransports)
@@ -204,4 +205,23 @@ public class User
 
         return ConsoleColor.White;
     }
+
+    private static T ContinueOrExit<T>(Func<T> currentFunction)
+{
+    while (true)
+    {
+        WriteSmart("Type 'c' to continue or 'x' to exit: ");
+        string response = ReadLineOrThrow().Trim().ToLower();
+
+        if (response == "c")
+            return currentFunction();      // run the function again
+        else if (response == "x")
+        {
+            WriteLineSmart("Exiting the program. Goodbye!");
+            Environment.Exit(0);           // quit the program
+        }
+
+        WriteLineSmart("Invalid input. Please enter 'c' to continue or 'x' to exit.");
+    }
+}
 }
