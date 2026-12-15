@@ -62,7 +62,7 @@ public class User
             if (input.Equals("x", StringComparison.OrdinalIgnoreCase))
                 return false;
 
-            WriteLineSmart("Invalid input. Please type either 'Menu' or 'Exit'.");
+            WriteLineSmart("Invalid input. Please type either 'm' for Menu or 'x' for Exit.");
         }
     }
 
@@ -111,6 +111,7 @@ public class User
                 WriteLineSmart($"{i + 1}. {availableTransportModes[i]}");
             }
             WriteSmart("Select at least 2 transport modes to compare (comma-separated): ");
+            
 
             string[] choices = ReadLineOrThrow().Split(',');
             var selectedTransports = new List<TransportMode>();
