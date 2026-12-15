@@ -22,23 +22,47 @@ public class User
     {
         try
         {
-            List<TransportMode> selected = SelectTransports();
-            double distance = Get_Valid_Distance();
-            List<ComparisonResult> results = engine.Compare(selected, distance);
-            Displayresults(results);
+            bool running = true;
+            while (running)
+            {
+                List<TransportMode> selected = SelectTransports();
+                double distance = Get_Valid_Distance();
+                List<ComparisonResult> results = engine.Compare(selected, distance);
+                Displayresults(results);
 
-            string criteria = GetCriteria();
-            ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
-            WriteLineSmart("---------------------------");
-            WriteSmart($"Recommended Transport Mode based on {criteria}: ");
-            WriteLineSmart(recommendation.TransportName);
-            WriteLineSmart("(If two modes tie, the one you selected first is recommended.)");
-            WriteLineSmart("---------------------------");
-            DisplayAssumpitions(selected);
+                string criteria = GetCriteria();
+                ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
+                WriteLineSmart("---------------------------");
+                WriteSmart($"Recommended Transport Mode based on {criteria}: ");
+                WriteLineSmart(recommendation.TransportName);
+                WriteLineSmart("(If two modes tie, the one you selected first is recommended.)");
+                WriteLineSmart("---------------------------");
+                DisplayAssumpitions(selected);
+
+                running = AskMenuOrExit();
+            }
+            WriteLineSmart("Exiting the program. Goodbye!");
         }
         catch (EndOfStreamException)
         {
-            WriteLineSmart("Input was closed. Exiting the program.");
+        WriteLineSmart("Input was closed. Exiting the program.");
+        }
+    }
+
+    private bool AskMenuOrExit()
+    {
+        while (true)
+        {
+            WriteSmart("Type 'm' to go back to the main menu or 'x' to exit the program: ");
+            string input = ReadLineOrThrow().Trim();
+
+            if (input.Equals("m", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (input.Equals("x", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            WriteLineSmart("Invalid input. Please type either 'Menu' or 'Exit'.");
         }
     }
 
