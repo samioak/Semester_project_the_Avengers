@@ -1,9 +1,13 @@
 public class User
 {
+    private class GoBackException : Exception { }
+    private class GoToMenuException : Exception { }
+
     private static readonly object ConsoleLock = new();
 
     private readonly List<string> availableTransportModes;
-    private ComparisonEngine engine;
+
+    private readonly ComparisonEngine engine;
 
     public User()
     {
@@ -23,29 +27,66 @@ public class User
         try
         {
             bool running = true;
+            int step = 1;
+            List<TransportMode> selected = new();
+            List<ComparisonResult> results = new();
+
             while (running)
             {
-                List<TransportMode> selected = SelectTransports();
-                double distance = Get_Valid_Distance();
-                List<ComparisonResult> results = engine.Compare(selected, distance);
-                Displayresults(results);
+                try
+                {
+                    switch (step)
+                    {
+                        case 1:
+                            selected = SelectTransports();
+                            step = 2;
+                            break;
 
-                string criteria = GetCriteria();
-                ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
-                WriteLineSmart("---------------------------");
-                WriteSmart($"Recommended Transport Mode based on {criteria}: ");
-                WriteLineSmart(recommendation.TransportName);
-                WriteLineSmart("(If two modes tie, the one you selected first is recommended.)");
-                WriteLineSmart("---------------------------");
-                DisplayAssumpitions(selected);
+                        case 2:
+                            double distance = Get_Valid_Distance();
+                            results = engine.Compare(selected, distance);
+                            Displayresults(results);
+                            step = 3;
+                            break;
 
-                running = AskMenuOrExit();
+                        case 3:
+                            string criteria = GetCriteria();
+                            ComparisonResult recommendation = engine.GetRecommendation(results, criteria);
+                            WriteLineSmart("---------------------------");
+                            WriteSmart($"Recommended Transport Mode based on {criteria}: ");
+                            WriteLineSmart(recommendation.TransportName);
+                            WriteLineSmart("(If two modes tie, the one you selected first is recommended.)");
+                            WriteLineSmart("---------------------------");
+                            DisplayAssumpitions(selected);
+                            step = 4;
+                            break;
+
+                        case 4:
+                            running = AskMenuOrExit();
+                            step = 1;
+                            break;
+                    }
+                }
+                catch (GoBackException)
+                {
+                    // The user typed 'b': go to the previous step
+                    if (step > 1)
+                        step--;
+                    else
+                        WriteLineSmart("Can't go back from here.");
+                }
+                catch (GoToMenuException)
+                {
+                    // The user typed 'm': go to the first step
+                    WriteLineSmart("Returning to the main menu...");
+                    step = 1;
+                }
             }
             WriteLineSmart("Exiting the program. Goodbye!");
         }
         catch (EndOfStreamException)
         {
-        WriteLineSmart("Input was closed. Exiting the program.");
+            WriteLineSmart("Input was closed. Exiting the program.");
         }
     }
 
@@ -53,7 +94,7 @@ public class User
     {
         while (true)
         {
-            WriteSmart("Type 'm' to go back to the main menu or 'x' to exit the program: ");
+            WriteSmart("Type 'm' for the main menu, 'b' to go back or 'x' to exit the program: ");
             string input = ReadLineOrThrow().Trim();
 
             if (input.Equals("m", StringComparison.OrdinalIgnoreCase))
@@ -62,10 +103,11 @@ public class User
             if (input.Equals("x", StringComparison.OrdinalIgnoreCase))
                 return false;
 
-            WriteLineSmart("Invalid input. Please type either 'm' for Menu or 'x' for Exit.");
+            WriteLineSmart("Invalid input. Please type 'm' for Menu, 'b' for Back or 'x' for Exit.");
         }
     }
 
+    // All input goes through here, so b, m and x work at every prompt
     private static string ReadLineOrThrow()
     {
         string? line = Console.ReadLine();
@@ -73,6 +115,19 @@ public class User
         {
             throw new EndOfStreamException("Input was closed.");
         }
+
+        switch (line.Trim().ToLower())
+        {
+            case "b":
+                throw new GoBackException();
+            case "m":
+                throw new GoToMenuException();
+            case "x":
+                WriteLineSmart("Exiting the program. Goodbye!");
+                Environment.Exit(0);
+                break;
+        }
+
         return line;
     }
 
@@ -80,8 +135,8 @@ public class User
     {
         try
         {
-            WriteSmart("Enter the distance in kilometers: ");
-            double distance = Convert.ToDouble(Console.ReadLine());
+            WriteSmart("Enter the distance in kilometers (b = back, m = menu, x = exit): ");
+            double distance = Convert.ToDouble(ReadLineOrThrow());
             if (distance < 0)
             {
                 WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
@@ -92,11 +147,6 @@ public class User
         catch (FormatException)
         {
             WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
-            return ContinueOrExit(Get_Valid_Distance);
-        }
-        catch (Exception ex)
-        {
-            WriteLineSmart($"An error occurred: {ex.Message}");
             return ContinueOrExit(Get_Valid_Distance);
         }
     }
@@ -110,8 +160,7 @@ public class User
             {
                 WriteLineSmart($"{i + 1}. {availableTransportModes[i]}");
             }
-            WriteSmart("Select at least 2 transport modes to compare (comma-separated): ");
-            
+            WriteSmart("Select at least 2 transport modes to compare, comma-separated (x = exit): ");
 
             string[] choices = ReadLineOrThrow().Split(',');
             var selectedTransports = new List<TransportMode>();
@@ -166,7 +215,7 @@ public class User
 
     public string GetCriteria()
     {
-        WriteSmart("Select criteria for recommendation (Cost, Emissions, Time): ");
+        WriteSmart("Select Cost, Emissions or Time (b = back, m = menu, x = exit): ");
         string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
         switch (criteria)
         {
@@ -222,6 +271,7 @@ public class User
 
         if (message.Contains("error", StringComparison.OrdinalIgnoreCase) ||
             message.Contains("invalid", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("can't go back", StringComparison.OrdinalIgnoreCase) ||
             message.Contains("cannot be negative", StringComparison.OrdinalIgnoreCase))
             return ConsoleColor.DarkRed;
 
@@ -232,21 +282,16 @@ public class User
     }
 
     private static T ContinueOrExit<T>(Func<T> currentFunction)
-{
-    while (true)
     {
-        WriteSmart("Type 'c' to continue or 'x' to exit: ");
-        string response = ReadLineOrThrow().Trim().ToLower();
-
-        if (response == "c")
-            return currentFunction();      // run the function again
-        else if (response == "x")
+        while (true)
         {
-            WriteLineSmart("Exiting the program. Goodbye!");
-            Environment.Exit(0);           // quit the program
-        }
+            WriteSmart("Type 'c' to continue (b = back, m = menu, x = exit): ");
+            string response = ReadLineOrThrow().Trim().ToLower();
 
-        WriteLineSmart("Invalid input. Please enter 'c' to continue or 'x' to exit.");
+            if (response == "c")
+                return currentFunction();      // run the function again
+
+            WriteLineSmart("Invalid input. Please enter 'c', 'b', 'm' or 'x'.");
+        }
     }
-}
 }
