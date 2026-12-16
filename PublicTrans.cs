@@ -1,6 +1,6 @@
 public class PublicTransport : TransportMode
 {
-    private const double EstimatedCo2GramsPerKm = 0.1;
+    private const double EstimatedCo2GramsPerKm = 53.0;
     private const double EstimatedKmPerZone = 10.0;
     private const int MinimumFareZones = 2;
     private const int MaximumFareZones = 26;
