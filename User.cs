@@ -1,3 +1,5 @@
+using System.Globalization;
+
 public class User
 {
     private class GoBackException : Exception { }
@@ -136,7 +138,7 @@ public class User
         try
         {
             WriteSmart("Enter the distance in kilometers (b = back, m = menu, x = exit): ");
-            double distance = Convert.ToDouble(ReadLineOrThrow());
+            double distance = Convert.ToDouble(ReadLineOrThrow().Replace(',', '.'), CultureInfo.InvariantCulture);
             if (distance < 0)
             {
                 WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
@@ -215,7 +217,7 @@ public class User
 
     public string GetCriteria()
     {
-        WriteSmart("Select Cost, Emissions or Time (b = back, m = menu, x = exit): ");
+        WriteSmart("Select Cost, Emissions or Time for the criteria of ur reccomendation (b = back, m = menu, x = exit): ");
         string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
         switch (criteria)
         {
