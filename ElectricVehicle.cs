@@ -1,21 +1,17 @@
 public class ElectricVehicle : TransportMode
 {
-    public double EnergyConsumptionPer100Km { get; set; }
-    public double ElectricityPricePerKWh { get; set; }
-    public double Co2GramsPerKWh { get; set; }
+    public double EnergyConsumptionPer100Km { get; protected set; }
+    public double ElectricityPricePerKWh { get; protected set; }
+    public double Co2GramsPerKWh { get; protected set; }
 
     public ElectricVehicle() 
-        : base("Electric Vehicle", 60.0)
+        : base("Electric Vehicle", 50.0)
     {
-        EnergyConsumptionPer100Km = 15.0;
-        ElectricityPricePerKWh = 0.30;
-        Co2GramsPerKWh = 200.0;
+        EnergyConsumptionPer100Km = 20.0;
+        ElectricityPricePerKWh = 1.77;
+        Co2GramsPerKWh = 46.0;
     }
 
-    public override double CalculateTime(double distanceKm)
-    {
-        return distanceKm / AvgSpeed * 60;
-    }
 
     public override double CalculateCost(double distanceKm)
     {
