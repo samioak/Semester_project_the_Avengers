@@ -49,19 +49,11 @@ public class ComparisonEngine
                     }
                     catch (JsonException)
                     {
-                        try
-                        {
                             
-                            var old = JsonSerializer.Deserialize<ComparisonRecord>(existing);
-                            if (old != null) records.Add(old);
-                        }
-                        catch (JsonException)
-                        {
-                            
-                            Console.WriteLine("Could not save data: Data.json is not valid JSON. Fix or delete it and try again.");
-                            return;
-                        }
+                        Console.WriteLine("Could not save data: Data.json is not valid JSON. Fix or delete it and try again.");
+                        return;
                     }
+                    
                 }
             }
 
