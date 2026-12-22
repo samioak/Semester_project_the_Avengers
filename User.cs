@@ -7,20 +7,20 @@ public class User
 
     private static readonly object ConsoleLock = new();
 
-    private readonly List<string> availableTransportModes;
+    private readonly List<TransportMode> availableTransportModes;
 
     private readonly ComparisonEngine engine;
 
     public User()
     {
-        availableTransportModes = new List<string>
-        {
-            "Electric Vehicle",
-            "Fuel Vehicle",
-            "Public Transport",
-            "Cycling",
-            "Walking"
-        };
+        availableTransportModes = new List<TransportMode>
+    {
+    new ElectricVehicle(),
+    new FuelVehicle(),
+    new PublicTransport(),
+    new Cycling(),
+    new Walking()
+    };
         engine = new ComparisonEngine();
     }
 
@@ -28,12 +28,11 @@ public class User
     {
         try
         {
-            bool running = true;
             int step = 1;
             List<TransportMode> selected = new();
             List<ComparisonResult> results = new();
 
-            while (running)
+            while (true)
             {
                 try
                 {
@@ -45,7 +44,7 @@ public class User
                             break;
 
                         case 2:
-                            double distance = Get_Valid_Distance();
+                            double distance = GetValidDistance();
                             results = engine.Compare(selected, distance);
                             Displayresults(results);
                             step = 3;
@@ -64,8 +63,7 @@ public class User
                             break;
 
                         case 4:
-                            running = AskMenuOrExit();
-                            step = 1;
+                            AskMenuOrExit();
                             break;
                     }
                 }
@@ -84,7 +82,7 @@ public class User
                     step = 1;
                 }
             }
-            WriteLineSmart("Exiting the program. Goodbye!");
+
         }
         catch (EndOfStreamException)
         {
@@ -92,22 +90,15 @@ public class User
         }
     }
 
-    private bool AskMenuOrExit()
+    private void AskMenuOrExit()
+{
+    while (true)
     {
-        while (true)
-        {
-            WriteSmart("Type 'm' for the main menu, 'b' to go back or 'x' to exit the program: ");
-            string input = ReadLineOrThrow().Trim();
-
-            if (input.Equals("m", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            if (input.Equals("x", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            WriteLineSmart("Invalid input. Please type 'm' for Menu, 'b' for Back or 'x' for Exit.");
-        }
+        WriteSmart("Type 'm' for the main menu, 'b' to go back or 'x' to exit the program: ");
+        ReadLineOrThrow(); // handles m, b and x, so anything it returns is invalid
+        WriteLineSmart("Invalid input. Please type 'm' for Menu, 'b' for Back or 'x' for Exit.");
     }
+}
 
     // All input goes through here, so b, m and x work at every prompt
     private static string ReadLineOrThrow()
@@ -133,23 +124,23 @@ public class User
         return line;
     }
 
-    private double Get_Valid_Distance()
+    private double GetValidDistance()
     {
         try
         {
-            WriteSmart("Enter the distance in kilometers (b = back, m = menu, x = exit): ");
+            WriteSmart("Enter the distance in kilometers, use comma or dot only as decimal separator.(b = back, m = menu, x = exit): ");
             double distance = Convert.ToDouble(ReadLineOrThrow().Replace(',', '.'), CultureInfo.InvariantCulture);
             if (distance < 0)
             {
                 WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
-                return ContinueOrExit(Get_Valid_Distance);
+                return ContinueOrExit(GetValidDistance);
             }
             return distance;
         }
         catch (FormatException)
         {
             WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
-            return ContinueOrExit(Get_Valid_Distance);
+            return ContinueOrExit(GetValidDistance);
         }
     }
 
@@ -160,7 +151,7 @@ public class User
             WriteLineSmart("Available transport modes:");
             for (int i = 0; i < availableTransportModes.Count; i++)
             {
-                WriteLineSmart($"{i + 1}. {availableTransportModes[i]}");
+                WriteLineSmart($"{i + 1}. {availableTransportModes[i].Name}");
             }
             WriteSmart("Select at least 2 transport modes to compare, comma-separated (x = exit): ");
 
@@ -180,16 +171,7 @@ public class User
                     break;
                 }
 
-                TransportMode chosenMode = selectedIndex switch
-                {
-                    1 => new ElectricVehicle(),
-                    2 => new FuelVehicle(),
-                    3 => new PublicTransport(),
-                    4 => new Cycling(),
-                    5 => new Walking(),
-                    _ => throw new InvalidOperationException("Unknown transport mode.")
-                };
-                selectedTransports.Add(chosenMode);
+                selectedTransports.Add(availableTransportModes[selectedIndex - 1]);
             }
 
             if (isValid)
@@ -217,7 +199,7 @@ public class User
 
     public string GetCriteria()
     {
-        WriteSmart("Select Cost, Emissions or Time for the criteria of ur reccomendation (b = back, m = menu, x = exit): ");
+        WriteSmart("Select Cost, Emissions or Time for the criteria of your reccomendation (b = back, m = menu, x = exit): ");
         string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
         switch (criteria)
         {
