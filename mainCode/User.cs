@@ -15,13 +15,13 @@ public class User
     public User()
     {
         availableTransportModes = new List<TransportMode>
-    {
-    new ElectricVehicle(),
-    new FuelVehicle(),
-    new PublicTransport(),
-    new Cycling(),
-    new Walking()
-    };
+        {
+            new ElectricVehicle(),
+            new FuelVehicle(),
+            new PublicTransport(),
+            new Cycling(),
+            new Walking()
+        };
         engine = new ComparisonEngine();
     }
 
@@ -84,65 +84,10 @@ public class User
                     step = 1;
                 }
             }
-
         }
         catch (EndOfStreamException)
         {
             WriteLineSmart("Input was closed. Exiting the program.");
-        }
-    }
-
-    private void AskMenuOrExit(string prompt)
-{
-    while (true)
-    {
-        WriteSmart(prompt);
-        ReadLineOrThrow(); // handles m, b and x, so anything it returns is invalid
-        WriteLineSmart("Invalid input. Please type 'm' for Menu, 'b' for Back or 'x' for Exit.");
-    }
-}
-
-    // All input goes through here, so b, m and x work at every prompt
-    private static string ReadLineOrThrow()
-    {
-        string? line = Console.ReadLine();
-        if (line is null)
-        {
-            throw new EndOfStreamException("Input was closed.");
-        }
-
-        switch (line.Trim().ToLower())
-        {
-            case "b":
-                throw new GoBackException();
-            case "m":
-                throw new GoToMenuException();
-            case "x":
-                WriteLineSmart("Exiting the program. Goodbye!");
-                Environment.Exit(0);
-                break;
-        }
-
-        return line;
-    }
-
-    private double GetValidDistance()
-    {
-        try
-        {
-            WriteSmart("Enter the distance in kilometers, use comma or dot only as decimal separator.(b = back, m = menu, x = exit): ");
-            double distance = Convert.ToDouble(ReadLineOrThrow().Replace(',', '.'), CultureInfo.InvariantCulture);
-            if (distance < 0)
-            {
-                WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
-                return ContinueOrExit(GetValidDistance);
-            }
-            return distance;
-        }
-        catch (FormatException)
-        {
-            WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
-            return ContinueOrExit(GetValidDistance);
         }
     }
 
@@ -195,6 +140,63 @@ public class User
         }
     }
 
+    private double GetValidDistance()
+    {
+        try
+        {
+            WriteSmart("Enter the distance in kilometers, use comma or dot only as decimal separator.(b = back, m = menu, x = exit): ");
+            double distance = Convert.ToDouble(ReadLineOrThrow().Replace(',', '.'), CultureInfo.InvariantCulture);
+            if (distance < 0)
+            {
+                WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
+                return ContinueOrExit(GetValidDistance);
+            }
+            return distance;
+        }
+        catch (FormatException)
+        {
+            WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
+            return ContinueOrExit(GetValidDistance);
+        }
+    }
+
+    private string GetCriteria()
+    {
+        WriteSmart("Select Cost, Emissions or Time for the criteria of your recommendation (b = back, m = menu, x = exit): ");
+        string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
+        switch (criteria)
+        {
+            case "cost": return "Cost";
+            case "emissions": return "Emissions";
+            case "time": return "Time";
+        }
+
+        WriteLineSmart("Invalid criteria. Please select either 'Cost', 'Emissions', or 'Time'.");
+        return ContinueOrExit(GetCriteria);
+    }
+
+    private void DisplayResults(List<ComparisonResult> results)
+    {
+        foreach (var result in results)
+        {
+            WriteLineSmart($"Transport Mode: {result.TransportName}");
+            WriteLineSmart($"Time: {result.TimeInMinutes:F2} minutes");
+            WriteLineSmart($"Cost: {result.Cost:F2} dkk");
+            WriteLineSmart($"Emissions: {result.Emissions:F2} g CO2");
+            WriteLineSmart("---------------------------");
+        }
+    }
+
+    private void DisplayAssumptions(List<TransportMode> selectedTransports)
+    {
+        foreach (var transport in selectedTransports)
+        {
+            WriteLineSmart($"Assumptions for {transport.Name}:");
+            WriteLineSmart(transport.GetAssumptions());
+            WriteLineSmart("---------------------------");
+        }
+    }
+
     private void DisplayPastComparisons()
     {
         List<ComparisonRecord> records;
@@ -224,41 +226,52 @@ public class User
         }
     }
 
-    private void DisplayResults(List<ComparisonResult> results)
+    private void AskMenuOrExit(string prompt)
     {
-        foreach (var result in results)
+        while (true)
         {
-            WriteLineSmart($"Transport Mode: {result.TransportName}");
-            WriteLineSmart($"Time: {result.TimeInMinutes:F2} minutes");
-            WriteLineSmart($"Cost: {result.Cost:F2} dkk");
-            WriteLineSmart($"Emissions: {result.Emissions:F2} g CO2");
-            WriteLineSmart("---------------------------");
+            WriteSmart(prompt);
+            ReadLineOrThrow(); // handles m, b and x, so anything it returns is invalid
+            WriteLineSmart("Invalid input. Please type 'm' for Menu, 'b' for Back or 'x' for Exit.");
         }
     }
 
-    public string GetCriteria()
+    private static T ContinueOrExit<T>(Func<T> currentFunction)
     {
-        WriteSmart("Select Cost, Emissions or Time for the criteria of your recommendation (b = back, m = menu, x = exit): ");
-        string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
-        switch (criteria)
+        while (true)
         {
-            case "cost": return "Cost";
-            case "emissions": return "Emissions";
-            case "time": return "Time";
-        }
+            WriteSmart("Type 'c' to continue (b = back, m = menu, x = exit): ");
+            string response = ReadLineOrThrow().Trim().ToLower();
 
-        WriteLineSmart("Invalid criteria. Please select either 'Cost', 'Emissions', or 'Time'.");
-        return ContinueOrExit(GetCriteria);
+            if (response == "c")
+                return currentFunction();      // run the function again
+
+            WriteLineSmart("Invalid input. Please enter 'c', 'b', 'm' or 'x'.");
+        }
     }
 
-    private void DisplayAssumptions(List<TransportMode> selectedTransports)
+    // All input goes through here, so b, m and x work at every prompt
+    private static string ReadLineOrThrow()
     {
-        foreach (var transport in selectedTransports)
+        string? line = Console.ReadLine();
+        if (line is null)
         {
-            WriteLineSmart($"Assumptions for {transport.Name}:");
-            WriteLineSmart(transport.GetAssumptions());
-            WriteLineSmart("---------------------------");
+            throw new EndOfStreamException("Input was closed.");
         }
+
+        switch (line.Trim().ToLower())
+        {
+            case "b":
+                throw new GoBackException();
+            case "m":
+                throw new GoToMenuException();
+            case "x":
+                WriteLineSmart("Exiting the program. Goodbye!");
+                Environment.Exit(0);
+                break;
+        }
+
+        return line;
     }
 
     private static void WriteSmart(string? message)
@@ -302,19 +315,5 @@ public class User
             return ConsoleColor.Green;
 
         return ConsoleColor.White;
-    }
-
-    private static T ContinueOrExit<T>(Func<T> currentFunction)
-    {
-        while (true)
-        {
-            WriteSmart("Type 'c' to continue (b = back, m = menu, x = exit): ");
-            string response = ReadLineOrThrow().Trim().ToLower();
-
-            if (response == "c")
-                return currentFunction();      // run the function again
-
-            WriteLineSmart("Invalid input. Please enter 'c', 'b', 'm' or 'x'.");
-        }
     }
 }
