@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 
 public class User
 {
@@ -46,6 +47,7 @@ public class User
                         case 2:
                             double distance = GetValidDistance();
                             results = engine.Compare(selected, distance);
+                            WriteLineSmart("Comparison Results:");
                             Displayresults(results);
                             step = 3;
                             break;
@@ -63,7 +65,7 @@ public class User
                             break;
 
                         case 4:
-                            AskMenuOrExit();
+                            AskMenuOrExit("Type 'm' for the main menu, 'b' to go back or 'x' to exit the program: ");
                             break;
                     }
                 }
@@ -73,7 +75,7 @@ public class User
                     if (step > 1)
                         step--;
                     else
-                        WriteLineSmart("Can't go back from here.");
+                        WriteLineSmart("Can't go back from here (returning to main menu...).");
                 }
                 catch (GoToMenuException)
                 {
@@ -90,11 +92,11 @@ public class User
         }
     }
 
-    private void AskMenuOrExit()
+    private void AskMenuOrExit(string prompt)
 {
     while (true)
     {
-        WriteSmart("Type 'm' for the main menu, 'b' to go back or 'x' to exit the program: ");
+        WriteSmart(prompt);
         ReadLineOrThrow(); // handles m, b and x, so anything it returns is invalid
         WriteLineSmart("Invalid input. Please type 'm' for Menu, 'b' for Back or 'x' for Exit.");
     }
@@ -153,9 +155,18 @@ public class User
             {
                 WriteLineSmart($"{i + 1}. {availableTransportModes[i].Name}");
             }
-            WriteSmart("Select at least 2 transport modes to compare, comma-separated (x = exit): ");
+            WriteSmart("Select at least 2 transport modes to compare, comma-separated\nOR\ntype 'Comparisons' to see past comparisons (x = exit): ");
 
-            string[] choices = ReadLineOrThrow().Split(',');
+            string input = ReadLineOrThrow();
+
+            if (input.Trim().Equals("comparisons", StringComparison.OrdinalIgnoreCase))
+            {
+                DisplayPastComparisons();
+                // Never returns: m goes back to the first step, x exits the program
+                AskMenuOrExit("Type 'm' to go back to the main menu or 'x' to exit the program: ");
+            }
+
+            string[] choices = input.Split(',');
             var selectedTransports = new List<TransportMode>();
             var selectedIndices = new HashSet<int>();
             bool isValid = choices.Length >= 2;
@@ -184,9 +195,37 @@ public class User
         }
     }
 
+    private void DisplayPastComparisons()
+    {
+        List<ComparisonRecord> records;
+        try
+        {
+            records = engine.LoadRecords();
+        }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        {
+            WriteLineSmart("Error: could not read past comparisons from Data.json. Fix or delete the file and try again.");
+            return;
+        }
+
+        WriteLineSmart("Past comparisons:");
+        if (records.Count == 0)
+        {
+            WriteLineSmart("No past comparisons saved yet.");
+            return;
+        }
+
+        for (int i = 0; i < records.Count; i++)
+        {
+            WriteLineSmart($"Comparison {i + 1} (distance: {records[i].Distance} km)");
+            WriteLineSmart("---------------------------");
+            Displayresults(records[i].Results);
+            WriteLineSmart("");
+        }
+    }
+
     private void Displayresults(List<ComparisonResult> results)
     {
-        WriteLineSmart("Comparison Results:");
         foreach (var result in results)
         {
             WriteLineSmart($"Transport Mode: {result.TransportName}");

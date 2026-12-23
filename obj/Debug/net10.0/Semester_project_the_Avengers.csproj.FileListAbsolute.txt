@@ -1,0 +1,15 @@
+D:\semester_project\Semester_project_the_Avengers\bin\Debug\net10.0\Semester_project_the_Avengers.exe
+D:\semester_project\Semester_project_the_Avengers\bin\Debug\net10.0\Semester_project_the_Avengers.deps.json
+D:\semester_project\Semester_project_the_Avengers\bin\Debug\net10.0\Semester_project_the_Avengers.runtimeconfig.json
+D:\semester_project\Semester_project_the_Avengers\bin\Debug\net10.0\Semester_project_the_Avengers.dll
+D:\semester_project\Semester_project_the_Avengers\bin\Debug\net10.0\Semester_project_the_Avengers.pdb
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.GeneratedMSBuildEditorConfig.editorconfig
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.AssemblyInfoInputs.cache
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.AssemblyInfo.cs
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.csproj.CoreCompileInputs.cache
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.sourcelink.json
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.dll
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\refint\Semester_project_the_Avengers.dll
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.pdb
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\Semester_project_the_Avengers.genruntimeconfig.cache
+D:\semester_project\Semester_project_the_Avengers\obj\Debug\net10.0\ref\Semester_project_the_Avengers.dll

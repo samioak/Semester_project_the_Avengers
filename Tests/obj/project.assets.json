@@ -1532,19 +1532,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\janis\\.nuget\\packages\\": {}
+    "C:\\Users\\paban\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\janis kod\\Semester_project_the_Avengers\\Tests\\Tests.csproj",
+      "projectUniqueName": "D:\\semester_project\\Semester_project_the_Avengers\\Tests\\Tests.csproj",
       "projectName": "Tests",
-      "projectPath": "D:\\janis kod\\Semester_project_the_Avengers\\Tests\\Tests.csproj",
-      "packagesPath": "C:\\Users\\janis\\.nuget\\packages\\",
-      "outputPath": "D:\\janis kod\\Semester_project_the_Avengers\\Tests\\obj\\",
+      "projectPath": "D:\\semester_project\\Semester_project_the_Avengers\\Tests\\Tests.csproj",
+      "packagesPath": "C:\\Users\\paban\\.nuget\\packages\\",
+      "outputPath": "D:\\semester_project\\Semester_project_the_Avengers\\Tests\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\janis\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\paban\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -1557,8 +1557,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\janis kod\\Semester_project_the_Avengers\\mainCode\\Semester_project_the_Avengers.csproj": {
-              "projectPath": "D:\\janis kod\\Semester_project_the_Avengers\\mainCode\\Semester_project_the_Avengers.csproj"
+            "D:\\semester_project\\Semester_project_the_Avengers\\mainCode\\Semester_project_the_Avengers.csproj": {
+              "projectPath": "D:\\semester_project\\Semester_project_the_Avengers\\mainCode\\Semester_project_the_Avengers.csproj"
             }
           }
         }
@@ -1617,7 +1617,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.405/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
