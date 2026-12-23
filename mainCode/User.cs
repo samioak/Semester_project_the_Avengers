@@ -141,24 +141,24 @@ public class User
     }
 
     private double GetValidDistance()
+{
+    try
     {
-        try
+        WriteSmart("Enter the distance in kilometers, use comma or dot only as decimal separator.(b = back, m = menu, x = exit): ");
+        double distance = Convert.ToDouble(ReadLineOrThrow().Replace(',', '.'), CultureInfo.InvariantCulture);
+        if (double.IsNaN(distance) || distance < 0 || distance > 100000)        
         {
-            WriteSmart("Enter the distance in kilometers, use comma or dot only as decimal separator.(b = back, m = menu, x = exit): ");
-            double distance = Convert.ToDouble(ReadLineOrThrow().Replace(',', '.'), CultureInfo.InvariantCulture);
-            if (distance < 0)
-            {
-                WriteLineSmart("Distance cannot be negative. Please enter a valid distance.");
-                return ContinueOrExit(GetValidDistance);
-            }
-            return distance;
-        }
-        catch (FormatException)
-        {
-            WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
+            WriteLineSmart("Invalid distance. Please enter a number between 0 and 100000.");
             return ContinueOrExit(GetValidDistance);
         }
+        return distance;
     }
+    catch (FormatException)
+    {
+        WriteLineSmart("Invalid input. Please enter a numeric value for distance.");
+        return ContinueOrExit(GetValidDistance);
+    }
+}
 
     private string GetCriteria()
     {
