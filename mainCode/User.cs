@@ -238,7 +238,7 @@ public class User
 
     public string GetCriteria()
     {
-        WriteSmart("Select Cost, Emissions or Time for the criteria of your reccomendation (b = back, m = menu, x = exit): ");
+        WriteSmart("Select Cost, Emissions or Time for the criteria of your recommendation (b = back, m = menu, x = exit): ");
         string criteria = ReadLineOrThrow().Trim().ToLowerInvariant();
         switch (criteria)
         {
