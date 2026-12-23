@@ -1,26 +1,68 @@
 ﻿namespace UnitTests;
 
 public class Tests
-{
-    [SetUp]
-    public void Setup()
-    {
-    }
-
+{   
     [Test]
     public void TestWalking()
     {
         Walking walk = new Walking();
         double distance = 5.0;
 
+        string expectedName = "Walking";
         double expectedCost = 0.0;
         double expectedEmissions = 0.0;
-        double expectedTime = 60.0;
+        double expectedTime = 60.0; // 5 km / 5 km/h * 60 min
 
+        string actualName = walk.Name;
         double actualCost = walk.CalculateCost(distance);
         double actualEmissions = walk.CalculateEmissions(distance);
         double actualTime = walk.CalculateTime(distance);
 
+        Assert.That(actualName, Is.EqualTo(expectedName));
+        Assert.That(actualCost, Is.EqualTo(expectedCost));
+        Assert.That(actualEmissions, Is.EqualTo(expectedEmissions));
+        Assert.That(actualTime, Is.EqualTo(expectedTime));
+    }
+
+    [Test]
+    public void TestElectricVehicle()
+    {
+        ElectricVehicle elec = new ElectricVehicle();
+        double distance = 100.0;
+
+        string expectedName = "Electric Vehicle";
+        double expectedCost = 35.4; // (20 kWh/100 km * 100 km) * 1.77 DKK/kWh
+        double expectedEmissions = 920.0; // (20 kWh/100 km * 100 km) * 46 g/kWh
+        double expectedTime = 120.0; // 100 km / 50 km/h * 60 min
+
+        string actualName = elec.Name;
+        double actualCost = elec.CalculateCost(distance);
+        double actualEmissions = elec.CalculateEmissions(distance);
+        double actualTime = elec.CalculateTime(distance);
+
+        Assert.That(actualName, Is.EqualTo(expectedName));
+        Assert.That(actualCost, Is.EqualTo(expectedCost));
+        Assert.That(actualEmissions, Is.EqualTo(expectedEmissions));
+        Assert.That(actualTime, Is.EqualTo(expectedTime));
+    }
+
+    [Test]
+    public void TestPublicTransport()
+    {
+        PublicTransport publ = new PublicTransport();
+        double distance = 21.0;
+
+        string expectedName = "Public Transport";
+        double expectedCost = 46.0; // ceil(21 km / 10 km) + 1 = 4 (46dkk for 4 zones)
+        double expectedEmissions = 1113.0; // 53 g/km * 21 km
+        double expectedTime = 31.5; // 21 km / 40 km/h * 60 min
+
+        string actualName = publ.Name;
+        double actualCost = publ.CalculateCost(distance);
+        double actualEmissions = publ.CalculateEmissions(distance);
+        double actualTime = publ.CalculateTime(distance);
+
+        Assert.That(actualName, Is.EqualTo(expectedName));
         Assert.That(actualCost, Is.EqualTo(expectedCost));
         Assert.That(actualEmissions, Is.EqualTo(expectedEmissions));
         Assert.That(actualTime, Is.EqualTo(expectedTime));
