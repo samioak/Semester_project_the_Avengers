@@ -1,8 +1,8 @@
 public class FuelVehicle : TransportMode
 {
-    public double FuelConsumptionPer100Km { get; set; }
-    public double FuelPricePerLiter { get; set; }
-    public double Co2GramsPerLiter { get; set; }
+    public double FuelConsumptionPer100Km { get; protected set; }
+    public double FuelPricePerLiter { get; protected set; }
+    public double Co2GramsPerLiter { get; protected set; }
 
     public FuelVehicle() 
         : base("Fuel Vehicle", 50.0)

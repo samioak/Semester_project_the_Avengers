@@ -18,9 +18,9 @@ public class PublicTransport : TransportMode
 
     public override double CalculateCost(double distanceKm)
     {
-         if (distanceKm == 0)
-        return 0;
-        
+        if (distanceKm == 0)
+            return 0;
+
         int estimatedZones = Math.Clamp(
             (int)Math.Ceiling(distanceKm / EstimatedKmPerZone) + 1,
             MinimumFareZones,
