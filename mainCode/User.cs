@@ -48,7 +48,7 @@ public class User
                             double distance = GetValidDistance();
                             results = engine.Compare(selected, distance);
                             WriteLineSmart("Comparison Results:");
-                            Displayresults(results);
+                            DisplayResults(results);
                             step = 3;
                             break;
 
@@ -60,7 +60,7 @@ public class User
                             WriteLineSmart(recommendation.TransportName);
                             WriteLineSmart("(If two modes tie, the one you selected first is recommended.)");
                             WriteLineSmart("---------------------------");
-                            DisplayAssumpitions(selected);
+                            DisplayAssumptions(selected);
                             step = 4;
                             break;
 
@@ -219,12 +219,12 @@ public class User
         {
             WriteLineSmart($"Comparison {i + 1} (distance: {records[i].Distance} km)");
             WriteLineSmart("---------------------------");
-            Displayresults(records[i].Results);
+            DisplayResults(records[i].Results);
             WriteLineSmart("");
         }
     }
 
-    private void Displayresults(List<ComparisonResult> results)
+    private void DisplayResults(List<ComparisonResult> results)
     {
         foreach (var result in results)
         {
@@ -251,7 +251,7 @@ public class User
         return ContinueOrExit(GetCriteria);
     }
 
-    private void DisplayAssumpitions(List<TransportMode> selectedTransports)
+    private void DisplayAssumptions(List<TransportMode> selectedTransports)
     {
         foreach (var transport in selectedTransports)
         {
