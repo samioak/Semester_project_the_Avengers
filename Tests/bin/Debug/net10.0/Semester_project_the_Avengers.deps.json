@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Semester_project_the_Avengers/1.0.0": {
+        "runtime": {
+          "Semester_project_the_Avengers.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Semester_project_the_Avengers/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
